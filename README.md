@@ -1,4 +1,4 @@
-Live app: https://lbp-flotte.streamlit.app (works once the app is deployed, see [docs/deploy.md](docs/deploy.md))
+Live app: https://lbp-flotte-w53ej4nstrw2957gup3elv.streamlit.app (deployment notes: [docs/deploy.md](docs/deploy.md))
 
 # LBP fleet payments
 
