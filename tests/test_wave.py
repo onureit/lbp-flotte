@@ -96,9 +96,14 @@ def test_alias_matches_only_when_listed(drivers, config):
 
 @pytest.mark.parametrize(
     "timestamp, kind",
-    [(datetime(2027, 2, 22, 8, 0), "daily"), (datetime(2027, 2, 22, 8, 0, 1), "excluded")],
+    [
+        (datetime(2027, 1, 31, 23, 59), "excluded"),
+        (datetime(2027, 2, 1, 0, 0), "daily"),
+        (datetime(2027, 2, 22, 8, 0), "daily"),
+        (datetime(2027, 2, 22, 8, 0, 1), "excluded"),
+    ],
 )
-def test_cutoff_is_included(timestamp, kind, drivers, config):
+def test_only_the_reporting_window_counts(timestamp, kind, drivers, config):
     assert classify_one(drivers, config, timestamp=timestamp).kind == kind
 
 

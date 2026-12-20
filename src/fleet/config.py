@@ -22,6 +22,7 @@ REQUIRED_KEYS = {
         "wave_credited_column",
         "allocation_order",
     ),
+    "whatsapp": ("cash_sender", "correction_keyword", "claim_keyword"),
     "deposit": ("amount", "keyword"),
     "downtime": ("waivable_reasons", "non_waivable_reasons", "waive_partial_days"),
 }

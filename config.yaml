@@ -27,6 +27,12 @@ payments:
   wave_credited_column: amount       # gross amount: the company pays the Wave fee
   allocation_order: oldest_first
 
+# --- WhatsApp messages. Keywords in lower case, without accents ---
+whatsapp:
+  cash_sender: Caisse Bureau         # only this sender can report a cash payment
+  correction_keyword: correction
+  claim_keyword: a verifier
+
 # --- Security deposit (rule 5) ---
 deposit:
   amount: 100000

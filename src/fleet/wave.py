@@ -40,6 +40,8 @@ def exclusion_note(transaction, is_duplicate: bool, config: dict) -> str | None:
         return f"Company cash movement ({transaction.type})"
     if is_duplicate:
         return "Duplicate export of the same transaction_id"
+    if transaction.timestamp.date() < config["period_start"]:
+        return "Before the period, already in the opening balance"
     if transaction.timestamp > config["report_cutoff"]:
         return "After the report cutoff"
     return None

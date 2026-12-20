@@ -16,6 +16,7 @@ from fleet.load import (
     load_wave,
     load_wave_corrections,
 )
+from fleet.whatsapp import cash_events, read_messages
 from fleet.wave import (
     PAYMENT_COLUMNS,
     UNMATCHED_COLUMNS,
@@ -40,6 +41,8 @@ def main() -> None:
     payments = apply_corrections(classified, corrections)
     unmatched = unmatched_payments(payments)
 
+    messages = read_messages(INPUT_DIR / "whatsapp_ops_group_export.txt")
+    cash = cash_events(messages, drivers, config)
     vehicles = load_vehicles(INPUT_DIR, config)
     downtime = resolve_downtime(
         load_downtime_log(INPUT_DIR, vehicles), load_downtime_decisions(MANUAL_DIR), config
@@ -54,6 +57,7 @@ def main() -> None:
 
     payments[PAYMENT_COLUMNS].to_csv(OUTPUT_DIR / "payments_wave.csv", index=False)
     unmatched[UNMATCHED_COLUMNS].to_csv(OUTPUT_DIR / "unmatched_wave.csv", index=False)
+    cash.to_csv(OUTPUT_DIR / "cash_events.csv", index=False)
     waivers[WAIVER_COLUMNS].to_csv(OUTPUT_DIR / "waivers.csv", index=False)
     print(f"Wave: {len(payments)} rows, {len(unmatched)} unmatched")
     print(f"Downtime: {len(waivers)} driver-days, {waivers['waived'].sum()} waived")

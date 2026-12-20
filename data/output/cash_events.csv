@@ -1,0 +1,11 @@
+event_id,timestamp,driver_code,amount,status,note,message
+WA-20270202-1740-1,2027-02-02 17:40:00,LBP-02,22000,approved,,Bamba Seydou a déposé 22 000 F en espèces (lundi + mardi)
+WA-20270204-1820-1,2027-02-04 18:20:00,LBP-02,22000,approved,,Bamba 22k cash
+WA-20270206-1630-1,2027-02-06 16:30:00,LBP-02,22000,approved,,Bamba a payé vingt-deux mille (22 000) en espèces
+WA-20270210-1712-1,2027-02-10 17:12:00,LBP-02,22000,superseded,Replaced by WA-20270210-1735-1,Bamba a payé 22 000
+WA-20270210-1735-1,2027-02-10 17:35:00,LBP-02,20000,approved,Replaces WA-20270210-1712-1,"Correction : Bamba c'était 20 000, pas 22 000. Erreur de ma part"
+WA-20270212-1803-1,2027-02-12 18:03:00,LBP-02,22000,approved,,Bamba 22 000 cash
+WA-20270213-1745-1,2027-02-13 17:45:00,LBP-02,11000,approved,,Bamba 11 000 espèces
+WA-20270216-1840-1,2027-02-16 18:40:00,LBP-02,22000,approved,,Bamba a déposé 22 000
+WA-20270219-1750-1,2027-02-19 17:50:00,LBP-02,11000,approved,,Bamba 11 000
+WA-20270220-1720-1,2027-02-20 17:20:00,LBP-02,11000,approved,,Bamba a payé 11 000 F

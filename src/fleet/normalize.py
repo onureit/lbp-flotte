@@ -1,6 +1,7 @@
 """Convert phones, dates, plates and driver codes to one standard form, and look up driver facts by day."""
 
 import re
+import unicodedata
 from datetime import date, datetime, timedelta
 
 import pandas as pd
@@ -36,6 +37,12 @@ def parse_date(raw: str) -> date:
 def parse_timestamp(raw: str) -> datetime:
     """Parse a date with a time (Wave and WhatsApp), in Abidjan local time."""
     return parse_with_formats(raw, TIMESTAMP_FORMATS)
+
+
+def fold_text(text: str) -> str:
+    """Return text in lower case without accents, for comparisons."""
+    decomposed = unicodedata.normalize("NFD", text)
+    return "".join(char for char in decomposed if not unicodedata.combining(char)).lower()
 
 
 def extract_driver_code(text: str, regex: str) -> str | None:
