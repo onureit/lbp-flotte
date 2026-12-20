@@ -1,0 +1,38 @@
+# Business rules as data. "Rule n" refers to data/input/README.md.
+
+# --- Reporting period (balance definition) ---
+period_start: 2027-02-01
+period_end: 2027-02-21
+report_cutoff: 2027-02-22T08:00:00   # local time; payments after this are not counted
+timezone: Africa/Abidjan
+
+# --- Opening balance (rule 9) ---
+# Column in drivers.csv. Positive = driver owes, negative = driver has credit.
+opening_balance_column: opening_balance_xof_2027_01_31
+
+# --- Amounts due (rules 1 and 2) ---
+currency: XOF
+daily_rate:                          # per vehicle category
+  Economy: 11000
+  Comfort: 14000
+payable_weekdays: [monday, tuesday, wednesday, thursday, friday, saturday]
+non_payable_dates: []                # fleet-wide holidays, e.g. [2027-02-10]
+
+# --- Payments (rules 3, 4 and 7) ---
+payments:
+  # Accepts LBP-07, LBP07 and LBP4. Group 1 is the driver number without its leading zero.
+  driver_code_regex: '\bLBP[\s-]?0?(\d{1,2})\b'
+  wave_credited_types: [merchant_payment, refund]   # refunds are negative amounts
+  wave_credited_column: amount       # gross amount: the company pays the Wave fee
+  allocation_order: oldest_first
+
+# --- Security deposit (rule 5) ---
+deposit:
+  amount: 100000
+  keyword: caution                   # in the Wave payment message
+
+# --- Downtime (rule 6) ---
+downtime:
+  waivable_reasons: [breakdown, scheduled_maintenance, company_problem]
+  non_waivable_reasons: [driver_fault, personal]
+  waive_partial_days: false
