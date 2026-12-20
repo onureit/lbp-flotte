@@ -33,6 +33,7 @@ REQUIRED_KEYS = {
         "insurance_warning_days",
         "missing_document_keyword",
     ),
+    "reminders": ("tone_from_days_behind", "hold_flag_types"),
     "downtime": ("waivable_reasons", "non_waivable_reasons", "waive_partial_days"),
 }
 

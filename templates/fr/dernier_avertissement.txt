@@ -1,0 +1,9 @@
+Bonjour {name},
+
+Dernier rappel avant un rendez-vous au bureau : votre solde à régler est de {amount} F, soit {days} de versement. Le plus ancien jour non soldé est le {oldest_date}.
+
+Merci de payer aujourd'hui, ou de passer au bureau de Yopougon pour convenir d'un plan de paiement. Vous pouvez payer :
+- par Wave, en écrivant votre code {driver_code} dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu.

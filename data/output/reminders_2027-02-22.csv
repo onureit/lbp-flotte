@@ -1,0 +1,82 @@
+driver_code,name,phone,tone,message,status
+LBP-09,Koffi Arsène,+2250181090958,ancien_chauffeur,"Bonjour Koffi Arsène,
+
+Votre contrat est terminé, mais il reste 85 000 F à rembourser, soit 7,7 jours de versement. Le plus ancien jour non soldé est le 02/02/2027.
+
+Merci de nous dire comment vous souhaitez rembourser le reste, en une ou plusieurs fois. Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-09 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu.",draft
+LBP-05,Ouattara Ibrahim,+2250759482163,dernier_avertissement,"Bonjour Ouattara Ibrahim,
+
+Dernier rappel avant un rendez-vous au bureau : votre solde à régler est de 68 000 F, soit 6,2 jours de versement. Le plus ancien jour non soldé est le 13/02/2027.
+
+Merci de payer aujourd'hui, ou de passer au bureau de Yopougon pour convenir d'un plan de paiement. Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-05 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu.",à vérifier avant envoi
+LBP-11,Koné Adama,+2250769721138,dernier_avertissement,"Bonjour Koné Adama,
+
+Dernier rappel avant un rendez-vous au bureau : votre solde à régler est de 66 000 F, soit 6 jours de versement. Le plus ancien jour non soldé est le 15/02/2027.
+
+Merci de payer aujourd'hui, ou de passer au bureau de Yopougon pour convenir d'un plan de paiement. Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-11 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu.",draft
+LBP-14,Kamagaté Souleymane,+2250787916323,relance,"Bonjour Kamagaté Souleymane,
+
+Votre solde à régler est de 33 000 F, soit 3 jours de versement. Le plus ancien jour non soldé est le 18/02/2027.
+
+Merci de régulariser dès aujourd'hui. Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-14 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+En cas de difficulté, appelez-nous pour en parler. Si vous avez déjà payé, envoyez-nous le reçu.",draft
+LBP-18,Kra Hervé,+2250114266074,relance,"Bonjour Kra Hervé,
+
+Votre solde à régler est de 33 000 F, soit 3 jours de versement. Le plus ancien jour non soldé est le 18/02/2027.
+
+Merci de régulariser dès aujourd'hui. Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-18 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+En cas de difficulté, appelez-nous pour en parler. Si vous avez déjà payé, envoyez-nous le reçu.",à vérifier avant envoi
+LBP-16,Touré Mariam,+2250758116374,rappel_amical,"Bonjour Touré Mariam,
+
+Petit rappel : il reste 18 000 F à régler sur vos versements, soit 1,6 jour de versement. Le plus ancien jour non soldé est le 19/02/2027.
+
+Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-16 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu. Merci et bonne route !",draft
+LBP-02,Bamba Seydou,+2250737438821,rappel_amical,"Bonjour Bamba Seydou,
+
+Petit rappel : il reste 13 000 F à régler sur vos versements, soit 1,2 jour de versement. Le plus ancien jour non soldé est le 19/02/2027.
+
+Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-02 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu. Merci et bonne route !",draft
+LBP-21,Ehui Patrick,+2250173028657,rappel_amical,"Bonjour Ehui Patrick,
+
+Petit rappel : il reste 3 000 F à régler sur vos versements, soit moins d'un jour de versement. Le plus ancien jour non soldé est le 20/02/2027.
+
+Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-21 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu. Merci et bonne route !",draft
+LBP-10,Yao Aya Pélagie,+2250719240487,rappel_amical,"Bonjour Yao Aya Pélagie,
+
+Petit rappel : il reste 2 000 F à régler sur vos versements, soit moins d'un jour de versement. Le plus ancien jour non soldé est le 20/02/2027.
+
+Vous pouvez payer :
+- par Wave, en écrivant votre code LBP-10 dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+Si vous avez déjà payé, envoyez-nous le reçu. Merci et bonne route !",draft

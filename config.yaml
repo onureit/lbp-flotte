@@ -48,6 +48,14 @@ flags:
   insurance_warning_days: 30
   missing_document_keyword: absente du dossier   # in the downtime log, no accents
 
+# --- Reminder drafts. Tone names are the files in templates/fr/ ---
+reminders:
+  tone_from_days_behind:
+    rappel_amical: 0
+    relance: 2
+    dernier_avertissement: 5
+  hold_flag_types: [UNVERIFIED_CLAIM, UNVERIFIED_DOWNTIME]   # check before sending
+
 # --- Downtime (rule 6) ---
 downtime:
   waivable_reasons: [breakdown, scheduled_maintenance, company_problem]

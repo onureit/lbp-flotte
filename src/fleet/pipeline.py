@@ -35,6 +35,7 @@ from fleet.load import (
     load_wave_corrections,
 )
 from fleet.obligations import build_obligations
+from fleet.reminders import build_reminders
 from fleet.summary import build_summary, render_summary
 from fleet.wave import (
     PAYMENT_COLUMNS,
@@ -49,6 +50,7 @@ PROJECT_DIR = Path(__file__).parents[2]
 INPUT_DIR = PROJECT_DIR / "data" / "input"
 MANUAL_DIR = PROJECT_DIR / "data" / "manual"
 OUTPUT_DIR = PROJECT_DIR / "data" / "output"
+TEMPLATES_DIR = PROJECT_DIR / "templates" / "fr"
 
 
 def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
@@ -100,6 +102,7 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
 
     flags = open_flags(flags, load_flag_resolutions(manual_dir))
     summary = build_summary(wave_payments, cash, balances, waivers, flags, trips, config)
+    reminders = build_reminders(balances, drivers, flags, TEMPLATES_DIR, config)
 
     return {
         "payments_wave": wave_payments[PAYMENT_COLUMNS],
@@ -112,18 +115,21 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
         "unpaid_days": unpaid,
         "statement": statement,
         "flags": flags,
+        "reminders": reminders,
         "summary": summary,
     }
 
 
 def write_outputs(results: dict, output_dir: Path) -> None:
-    """Write each result table to a CSV file with the same name, and the summary to Markdown."""
+    """Write each table to CSV and the summary to Markdown. Daily documents carry their date."""
     output_dir.mkdir(exist_ok=True)
+    summary = results["summary"]
+    report_date = summary["report_date"]
     for name, table in results.items():
         if isinstance(table, pd.DataFrame):
-            table.to_csv(output_dir / f"{name}.csv", index=False)
-    summary = results["summary"]
-    (output_dir / f"summary_{summary['report_date']}.md").write_text(
+            file_name = f"{name}_{report_date}" if name == "reminders" else name
+            table.to_csv(output_dir / f"{file_name}.csv", index=False)
+    (output_dir / f"summary_{report_date}.md").write_text(
         render_summary(summary), encoding="utf-8", newline="\n"
     )
 

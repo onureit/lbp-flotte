@@ -1,0 +1,9 @@
+Bonjour {name},
+
+Votre solde à régler est de {amount} F, soit {days} de versement. Le plus ancien jour non soldé est le {oldest_date}.
+
+Merci de régulariser dès aujourd'hui. Vous pouvez payer :
+- par Wave, en écrivant votre code {driver_code} dans le message ;
+- ou en espèces au bureau de Yopougon.
+
+En cas de difficulté, appelez-nous pour en parler. Si vous avez déjà payé, envoyez-nous le reçu.
