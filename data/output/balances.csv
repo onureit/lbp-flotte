@@ -1,0 +1,23 @@
+driver_code,name,vehicle,opening,due_period,received,balance,days_behind,oldest_unpaid_date,status
+LBP-01,Kouassi Jean-Marc,V-01,0,198000,198000,0,0.0,,active
+LBP-02,Bamba Seydou,V-02,11000,198000,196000,13000,1.2,2027-02-19,active
+LBP-03,Traoré Moussa,V-03,0,198000,198000,0,0.0,,active
+LBP-04,Konan Yao Firmin,V-04,0,198000,198000,0,0.0,,active
+LBP-05,Ouattara Ibrahim,V-05,6000,198000,136000,68000,6.2,2027-02-13,active
+LBP-06,Diabaté Awa,V-06,0,198000,198000,0,0.0,,active
+LBP-07,N'Guessan Kouadio Serge,V-07,-12000,252000,270000,-30000,0.0,,active
+LBP-08,Coulibaly Lassina,V-08,0,165000,165000,0,0.0,,active
+LBP-09,Koffi Arsène,V-09,44000,99000,58000,85000,7.7,2027-02-02,left
+LBP-10,Yao Aya Pélagie,V-10,0,198000,196000,2000,0.2,2027-02-20,active
+LBP-11,Koné Adama,V-11,0,198000,132000,66000,6.0,2027-02-15,active
+LBP-12,Sanogo Drissa,V-12,0,252000,252000,0,0.0,,active
+LBP-13,Doumbia Mamadou,V-13,0,198000,198000,0,0.0,,active
+LBP-14,Kamagaté Souleymane,V-14,0,198000,165000,33000,3.0,2027-02-18,active
+LBP-15,Fofana Bakary,V-15,0,176000,176000,0,0.0,,active
+LBP-16,Touré Mariam,V-16,33000,198000,213000,18000,1.6,2027-02-19,active
+LBP-17,Soro Guillaume,V-17,-11000,198000,187000,0,0.0,,active
+LBP-18,Kra Hervé,V-18,0,198000,165000,33000,3.0,2027-02-18,active
+LBP-19,Aka Christian,V-19,0,198000,198000,0,0.0,,active
+LBP-20,Bakayoko Ali,V-20,14000,252000,266000,0,0.0,,active
+LBP-21,Ehui Patrick,V-09,0,88000,85000,3000,0.3,2027-02-20,active
+LBP-22,Zadi Rodrigue,V-21,0,132000,132000,0,0.0,,active

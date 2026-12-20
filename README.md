@@ -10,11 +10,11 @@ Needs Python 3.11 or later. From this folder:
 
 ```
 pip install -r requirements.txt
-python src/run.py
+python -m fleet.pipeline
 python -m pytest
 ```
 
-`src/run.py` writes these files to `data/output/`:
+The pipeline writes these files to `data/output/`:
 
 | File | Content |
 | --- | --- |
