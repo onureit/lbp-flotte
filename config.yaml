@@ -38,6 +38,16 @@ deposit:
   amount: 100000
   keyword: caution                   # in the Wave payment message
 
+# --- Flags for the ops team ---
+flags:
+  overdue_medium_days: 1             # days behind; below this the severity is low
+  overdue_high_days: 3
+  partial_payment_medium_count: 3    # incomplete payments by the same driver
+  unpaid_driving_days: 2             # days in a row driven without paying
+  unpaid_driving_high_days: 3
+  insurance_warning_days: 30
+  missing_document_keyword: absente du dossier   # in the downtime log, no accents
+
 # --- Downtime (rule 6) ---
 downtime:
   waivable_reasons: [breakdown, scheduled_maintenance, company_problem]

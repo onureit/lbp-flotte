@@ -6,6 +6,19 @@ import pandas as pd
 
 from fleet.config import load_config
 from fleet.downtime import build_waivers, resolve_downtime
+from fleet.flags import (
+    assumption_flags,
+    build_flag_table,
+    claim_flags,
+    conflict_flags,
+    debt_flags,
+    document_flags,
+    driving_without_paying_flags,
+    open_flags,
+    partial_payment_flags,
+    unmatched_flags,
+    unverified_downtime_flags,
+)
 from fleet.ledger import build_balances, build_ledger, build_statement, check_reconciliation
 from fleet.load import (
     load_assignments,
@@ -13,6 +26,8 @@ from fleet.load import (
     load_downtime_log,
     load_driver_absences,
     load_drivers,
+    load_flag_resolutions,
+    load_low_confidence_assumptions,
     load_payer_aliases,
     load_trips,
     load_vehicles,
@@ -27,7 +42,7 @@ from fleet.wave import (
     classify_wave,
     unmatched_payments,
 )
-from fleet.whatsapp import cash_events, read_messages
+from fleet.whatsapp import cash_events, payment_claims, read_messages
 
 PROJECT_DIR = Path(__file__).parents[2]
 INPUT_DIR = PROJECT_DIR / "data" / "input"
@@ -51,11 +66,12 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
     downtime = resolve_downtime(
         load_downtime_log(input_dir, vehicles), load_downtime_decisions(manual_dir), config
     )
+    trips = load_trips(input_dir, vehicles)
     waivers = build_waivers(
         downtime,
         load_driver_absences(manual_dir, drivers),
         assignments,
-        load_trips(input_dir, vehicles),
+        trips,
         config,
     )
     obligations = build_obligations(drivers, vehicles, assignments, waivers, config)
@@ -67,9 +83,23 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
     statement = build_statement(drivers, obligations, ledger, config)
     check_reconciliation(wave_payments, cash, balances, unpaid, statement)
 
+    unmatched = unmatched_payments(wave_payments)
+    claims = payment_claims(messages, drivers, config)
+    flags = build_flag_table(
+        debt_flags(balances, config)
+        + partial_payment_flags(ledger, obligations, balances, config)
+        + unmatched_flags(unmatched, cash)
+        + conflict_flags(wave_payments)
+        + claim_flags(claims, ledger)
+        + unverified_downtime_flags(waivers, trips)
+        + driving_without_paying_flags(obligations, ledger, balances, trips, config)
+        + document_flags(vehicles, drivers, downtime, config)
+        + assumption_flags(load_low_confidence_assumptions(manual_dir))
+    )
+
     return {
         "payments_wave": wave_payments[PAYMENT_COLUMNS],
-        "unmatched_wave": unmatched_payments(wave_payments)[UNMATCHED_COLUMNS],
+        "unmatched_wave": unmatched[UNMATCHED_COLUMNS],
         "cash_events": cash,
         "waivers": waivers,
         "obligations": obligations,
@@ -77,6 +107,7 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
         "balances": balances,
         "unpaid_days": unpaid,
         "statement": statement,
+        "flags": open_flags(flags, load_flag_resolutions(manual_dir)),
     }
 
 

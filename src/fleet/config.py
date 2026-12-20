@@ -24,6 +24,15 @@ REQUIRED_KEYS = {
     ),
     "whatsapp": ("cash_sender", "correction_keyword", "claim_keyword"),
     "deposit": ("amount", "keyword"),
+    "flags": (
+        "overdue_medium_days",
+        "overdue_high_days",
+        "partial_payment_medium_count",
+        "unpaid_driving_days",
+        "unpaid_driving_high_days",
+        "insurance_warning_days",
+        "missing_document_keyword",
+    ),
     "downtime": ("waivable_reasons", "non_waivable_reasons", "waive_partial_days"),
 }
 

@@ -4,12 +4,6 @@ import pandas as pd
 import pytest
 
 from fleet.ledger import allocate_oldest_first, check_reconciliation, unpaid_days
-from fleet.pipeline import compute
-
-
-@pytest.fixture(scope="module")
-def results(input_dir, config):
-    return compute(input_dir, input_dir.parent / "manual", config)
 
 
 # opening, due and received are worked out by hand from the rules and the raw files.

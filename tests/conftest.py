@@ -13,6 +13,7 @@ from fleet.load import (
     load_trips,
     load_vehicles,
 )
+from fleet.pipeline import compute
 
 PROJECT_DIR = Path(__file__).parents[1]
 
@@ -63,3 +64,8 @@ def waivers(log, decisions, trips, input_dir, drivers, assignments, config):
     return build_waivers(
         resolve_downtime(log, decisions, config), absences, assignments, trips, config
     )
+
+
+@pytest.fixture(scope="session")
+def results(input_dir, config):
+    return compute(input_dir, input_dir.parent / "manual", config)

@@ -281,7 +281,7 @@ T_SK5R91VUBGJ5WX,2027-02-18 18:20:56,LBP-07,15000,daily,code,
 T_2HZP8FKBST0KUP,2027-02-18 18:28:36,LBP-05,8000,daily,code,
 T_CRURJM0CGDXXY8,2027-02-18 19:04:20,LBP-04,11000,daily,alias,
 T_D6WMAH1BM1WFDO,2027-02-18 19:25:55,LBP-02,11000,daily,phone,
-T_CRE6V6FWZLUZ6W,2027-02-18 19:26:09,LBP-13,11000,daily,correction,"Corrected by hand: Wrong code typed (LBP-03). Phone and name are LBP-13, who has no other payment on 18/02; LBP-03 already paid that day"
+T_CRE6V6FWZLUZ6W,2027-02-18 19:26:09,LBP-13,11000,daily,correction,"FLAG: code says LBP-03 but the phone belongs to LBP-13; Corrected by hand: Wrong code typed (LBP-03). Phone and name are LBP-13, who has no other payment on 18/02; LBP-03 already paid that day"
 T_PJ040ENUDG314U,2027-02-18 19:29:59,LBP-12,14000,daily,code,
 T_NKH37D0SSI64NW,2027-02-18 20:07:47,LBP-22,11000,daily,code,
 T_0LSWNRIGQE1MU1,2027-02-18 20:34:47,LBP-15,11000,daily,code,

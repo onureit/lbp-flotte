@@ -66,11 +66,13 @@ def load_drivers(input_dir: Path, config: dict) -> pd.DataFrame:
 def load_vehicles(input_dir: Path, config: dict) -> pd.DataFrame:
     """Load vehicles.csv. Fail if a daily rate differs from the one in the config."""
     vehicles = read_csv(
-        input_dir / "vehicles.csv", ["vehicle_code", "plate", "category", "daily_rate_xof"]
+        input_dir / "vehicles.csv",
+        ["vehicle_code", "plate", "category", "daily_rate_xof", "insurance_valid_until"],
     )
     check_unique(vehicles, "vehicle_code")
     check_unique(vehicles, "plate")
     vehicles["daily_rate_xof"] = vehicles["daily_rate_xof"].astype(int)
+    vehicles["insurance_valid_until"] = vehicles["insurance_valid_until"].map(parse_date)
     different = vehicles["daily_rate_xof"] != vehicles["category"].map(config["daily_rate"])
     if different.any():
         codes = ", ".join(vehicles.loc[different, "vehicle_code"])
@@ -138,16 +140,19 @@ def load_wave_corrections(manual_dir: Path, drivers: pd.DataFrame) -> pd.DataFra
 def load_downtime_log(input_dir: Path, vehicles: pd.DataFrame) -> pd.DataFrame:
     """Load downtime_log.csv with vehicle codes and parsed dates."""
     log = read_csv(
-        input_dir / "downtime_log.csv", ["id", "vehicle", "date_debut", "date_fin"]
+        input_dir / "downtime_log.csv",
+        ["id", "vehicle", "date_debut", "date_fin", "commentaire"],
     ).rename(
         columns={
             "id": "event_id",
             "vehicle": "vehicle_code",
             "date_debut": "start_date",
             "date_fin": "end_date",
+            "commentaire": "comment",
         }
     )
     check_unique(log, "event_id")
+    log["comment"] = log["comment"].fillna("")
     code_by_plate = vehicle_code_by_plate(vehicles)
     log["vehicle_code"] = log["vehicle_code"].map(lambda ref: vehicle_code_for(ref, code_by_plate))
     for column in ("start_date", "end_date"):
@@ -187,3 +192,18 @@ def load_trips(input_dir: Path, vehicles: pd.DataFrame) -> dict[tuple, int]:
     code_by_plate = vehicle_code_by_plate(vehicles)
     codes = yango["vehicle_plate"].map(lambda plate: vehicle_code_for(plate, code_by_plate))
     return dict(zip(zip(codes, yango["date"].map(parse_date)), yango["trips"].astype(int)))
+
+
+def load_low_confidence_assumptions(manual_dir: Path) -> pd.DataFrame:
+    """Load the decisions of ASSUMPTIONS.md that a person should confirm."""
+    assumptions = read_csv(
+        manual_dir / "low_confidence_assumptions.csv",
+        ["assumption_id", "driver_code", "date", "detail_fr"],
+    )
+    assumptions["date"] = assumptions["date"].map(parse_date)
+    return assumptions
+
+
+def load_flag_resolutions(manual_dir: Path) -> pd.DataFrame:
+    """Load the flags that ops has dealt with."""
+    return read_csv(manual_dir / "flag_resolutions.csv", ["flag_id", "resolution"])

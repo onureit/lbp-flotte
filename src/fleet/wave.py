@@ -94,7 +94,9 @@ def apply_corrections(classified: pd.DataFrame, corrections: pd.DataFrame) -> pd
         corrected.loc[rows, ["driver_code", "match_rule", "note"]] = [
             correction.driver_code,
             "correction",
-            f"Corrected by hand: {correction.reason}",
+            "; ".join(
+                filter(None, [*corrected.loc[rows, "note"], f"Corrected by hand: {correction.reason}"])
+            ),
         ]
     return corrected
 
