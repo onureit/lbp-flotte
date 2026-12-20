@@ -1,8 +1,10 @@
-# Fleet engine
+Live app: https://lbp-flotte.streamlit.app (works once the app is deployed, see [docs/deploy.md](docs/deploy.md))
+
+# LBP fleet payments
 
 Computes what each driver owes for 1–21 February 2027, as of Monday 22 February 2027 08:00 (Abidjan time).
 
-Status: business rules, and loading of the registers, and matching of Wave payments to drivers, and waived days. Cash payments and balances are not computed yet.
+**Limitation of the hosted app:** approvals and uploads are reset when the app restarts. The reference results come from the files in this repository.
 
 ## Run
 
