@@ -1,7 +1,7 @@
 # Waived days: decision per downtime entry
 
 Rule 6: a day is waived only if the car could not work for the **full** day for a reason outside the driver's control.
-Result: **5 driver-days waived**, 14 looked at and not waived. Day-by-day detail: `fleet_engine/data/output/waivers.csv`.
+Result: **5 driver-days waived**, 14 looked at and not waived. Day-by-day detail: `data/output/waivers.csv`.
 
 | Entry | Vehicle | Driver | Days | What happened | Evidence | Decision | Days waived |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,4 +13,4 @@ Result: **5 driver-days waived**, 14 looked at and not waived. Day-by-day detail
 | DT-06 | V-18 | LBP-18 Kra Hervé | 17–19/02 | Engine failure, according to the driver | Never seen by ops; driver did not answer. Yango trips: 9, 10 and 13 | **Due**, flagged `UNVERIFIED_DOWNTIME`. The car was working | 0 |
 | WA-01 (WhatsApp only) | V-11 | LBP-11 Koné Adama | 15–20/02 | Sick, not working "cette semaine" | Message of 16/02. No Yango trips 15–20 | **Due.** Personal reason | 0 |
 
-The readings behind this table (reason, full day, verified, end date) are in `fleet_engine/data/manual/downtime_decisions.csv` and `driver_absences.csv`. Ops can correct them there without touching the code.
+The readings behind this table (reason, full day, verified, end date) are in `data/manual/downtime_decisions.csv` and `driver_absences.csv`. Ops can correct them there without touching the code.

@@ -1,7 +1,7 @@
 # Data profile
 
 Source: `fleet_dataset/`. Period 1–21 Feb 2027, report time Mon 22 Feb 2027 08:00. Amounts in XOF.
-Decisions on unclear cases are in [ASSUMPTIONS.md](../fleet_engine/ASSUMPTIONS.md) (IDs `A-xx`).
+Decisions on unclear cases are in [ASSUMPTIONS.md](../ASSUMPTIONS.md) (IDs `A-xx`).
 
 ## 1. Fleet rules, restated
 
