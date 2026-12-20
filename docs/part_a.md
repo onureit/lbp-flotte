@@ -36,15 +36,15 @@ Technical details and sources: [live_data.md](live_data.md).
 | | Wave | Orange Money | MTN MoMo | Cash | Yango deduction |
 | --- | --- | --- | --- | --- | --- |
 | **Fee for the company** | First 20 000 CFA per day free, then 1 % ([Wave](https://www.wave.com/en/business/); country not stated). **(B)** 1 % on every payment | *Non vérifié*: "speak to your local Orange operator" ([FAQ](https://developer.orange.com/apis/om-webpay/faq)) | *Non vérifié* for Côte d'Ivoire | No fee, but staff time and risk of loss | *Non vérifié* |
-| **Reliability** | Webhook retried up to 3 days ([docs](https://docs.wave.com/webhook)) | *Non vérifié* | Callback sent once, no retry. The status can be polled ([FAQ](https://momoapi.mtn.com/content/html_widgets/i5xpi.html)) | Depends on people. **(B)** 1 of 10 entries was wrong, then corrected | Works only if the driver's balance is high enough |
+| **Reliability** | Webhook retried up to 3 days ([docs](https://docs.wave.com/webhook)) | *Non vérifié* | Callback sent once, no retry. The status can be polled ([docs](https://momoapi.mtn.com/content/html_widgets/i5xpi.html), [FAQ](https://momodeveloper.mtn.com/content/html_widgets/qoftb.html)) | Depends on people. **(B)** 1 of 10 entries was wrong, then corrected | Works only if the driver's balance is high enough |
 | **Automation** | Webhook, daily list, payment links with reference ([docs](https://docs.wave.com/checkout)) | Web payment API, available in Côte d'Ivoire ([docs](https://developer.orange.com/apis/om-webpay)) | Request-to-pay API ([docs](https://momoapi.mtn.com/content/html_widgets/i5xpi.html)) | None | Charge by API ([docs](https://fleet.yango.com/docs/api/en/openapi/Transactions/v3parksdriver-profilestransactions-post)) |
-| **Convenience** | **(B)** 21 of 22 drivers already use it every week | One-time code by USSD, then web page | *Non vérifié* | Trip to Yopougon | Nothing to do |
+| **Convenience** | **(B)** All 22 drivers paid by Wave at least once; 1 pays mostly in cash | One-time code by USSD, then web page | *Non vérifié* | Trip to Yopougon | Nothing to do |
 
 ### Recommendation: Wave as the one main channel, cash as a controlled exception
 
-**Why Wave.** Drivers already use it, and it is the only option here with a documented webhook retry *and* a daily list to reconcile against. In the data, fees were 40 440 XOF on 4 044 000 XOF received. At about 240 000 XOF per working day for a full fleet, 1 % is roughly 2 400 XOF per day.
+**Why Wave.** Drivers already use it, and it is the only option for which we found both a documented webhook retry *and* a daily list to reconcile against. In the data, fees were 40 440 XOF on 4 044 000 XOF received. At about 240 000 XOF per working day for a full fleet, 1 % is roughly 2 400 XOF per day.
 
-**What to fix.** The weak point is identification, not payment. **(B)** 70 of 324 payments (22 %) did not carry a clean code. Send each driver a Wave payment link with their reference already inside. They stop typing codes.
+**What to fix.** The weak point is identification, not payment. **(B)** 70 of 324 payments (22 %) did not carry a clean code. Give each driver a personal "Pay" link that opens Wave with their reference already inside. They stop typing codes. A Wave payment page expires after 30 minutes by default ([docs](https://docs.wave.com/checkout)), so our link must create a new one at each click.
 
 **Why not Yango deduction.** It looks ideal: nothing to collect. The data says otherwise.
 
@@ -53,7 +53,7 @@ Technical details and sources: [live_data.md](live_data.md).
 
 It can work later as an agreed way to recover an old debt in small amounts. Test it on a few volunteers, with a written agreement.
 
-**Why not Orange Money or MTN now.** Each adds an integration and a reconciliation. No driver in the data asked for them. Ask the drivers first, and add one only if a real share cannot use Wave.
+**Why not Orange Money or MTN now.** Each adds an integration and a reconciliation. Nothing in the data shows a need for them. Ask the drivers first, and add one only if a real share cannot use Wave.
 
 **Cash** stays possible, only through the form with a receipt.
 
