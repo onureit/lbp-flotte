@@ -1,32 +1,37 @@
-"""Build the daily summary for the ops team, in French."""
+"""Build the daily summary for the ops team. Texts are in French (_fr) and English (_en)."""
 
 from datetime import date, timedelta
 
 import pandas as pd
 
+from fleet import english
 from fleet.flags import SEVERITY_ORDER
 from fleet.french import format_days, format_weekday, format_xof
 from fleet.obligations import is_payable_day
 
 TOP_DEBTS = 5
 SEVERITY_LABELS = {"high": "Urgent", "medium": "À suivre"}
-REASON_LABELS = {
-    "breakdown": "panne",
-    "scheduled_maintenance": "entretien",
-    "company_problem": "problème côté entreprise",
-    "driver_fault": "accident responsable",
-    "personal": "chauffeur absent (raison personnelle)",
+REASON_LABELS = {  # (French, English)
+    "breakdown": ("panne", "breakdown"),
+    "scheduled_maintenance": ("entretien", "maintenance"),
+    "company_problem": ("problème côté entreprise", "problem on the company side"),
+    "driver_fault": ("accident responsable", "accident caused by the driver"),
+    "personal": ("chauffeur absent (raison personnelle)", "driver absent (personal reason)"),
 }
-ACTIONS = {
-    "OVERDUE": "relancer pour le paiement",
-    "LEFT_WITH_DEBT": "convenir d'un plan de remboursement",
-    "UNVERIFIED_DOWNTIME": "faire contrôler le véhicule",
-    "NO_PAYMENT_WHILE_DRIVING": "demander pourquoi il n'y a pas eu de versement",
-    "UNVERIFIED_CLAIM": "demander le reçu Wave",
-    "UNMATCHED_PAYMENT": "identifier le chauffeur",
-    "PARTIAL_PAYMENT": "rappeler le montant journalier",
-    "CODE_PHONE_CONFLICT": "confirmer le chauffeur payé",
-    "DOCUMENT_ISSUE": "compléter le dossier",
+UNKNOWN_REASON = ("raison inconnue", "unknown reason")
+ACTIONS = {  # (French, English)
+    "OVERDUE": ("relancer pour le paiement", "send a payment reminder"),
+    "LEFT_WITH_DEBT": ("convenir d'un plan de remboursement", "agree on a repayment plan"),
+    "UNVERIFIED_DOWNTIME": ("faire contrôler le véhicule", "have the vehicle inspected"),
+    "NO_PAYMENT_WHILE_DRIVING": (
+        "demander pourquoi il n'y a pas eu de versement",
+        "ask why there was no payment",
+    ),
+    "UNVERIFIED_CLAIM": ("demander le reçu Wave", "ask for the Wave receipt"),
+    "UNMATCHED_PAYMENT": ("identifier le chauffeur", "identify the driver"),
+    "PARTIAL_PAYMENT": ("rappeler le montant journalier", "remind them of the daily amount"),
+    "CODE_PHONE_CONFLICT": ("confirmer le chauffeur payé", "confirm which driver was paid for"),
+    "DOCUMENT_ISSUE": ("compléter le dossier", "complete the file"),
 }
 TO_VERIFY = ["UNMATCHED_PAYMENT", "UNVERIFIED_CLAIM", "CODE_PHONE_CONFLICT"]
 
@@ -58,17 +63,21 @@ def idle_vehicles(
 ) -> list[dict]:
     """Return the vehicles of active drivers without any trip on the last working day."""
     reasons = waivers[waivers["date"] == day].set_index("driver_code")["reason"]
-    return [
-        {
-            "vehicle": row.vehicle,
-            "driver": row.name,
-            "reason": REASON_LABELS[reasons[row.driver_code]]
-            if row.driver_code in reasons
-            else "raison inconnue",
-        }
-        for row in balances[balances["status"] == "active"].itertuples()
-        if (row.vehicle, day) not in trips and (row.vehicle, report_date) not in trips
-    ]
+    idle = []
+    for row in balances[balances["status"] == "active"].itertuples():
+        if (row.vehicle, day) in trips or (row.vehicle, report_date) in trips:
+            continue
+        known = row.driver_code in reasons
+        reason_fr, reason_en = REASON_LABELS[reasons[row.driver_code]] if known else UNKNOWN_REASON
+        idle.append(
+            {
+                "vehicle": row.vehicle,
+                "driver": row.name,
+                "reason_fr": reason_fr,
+                "reason_en": reason_en,
+            }
+        )
+    return idle
 
 
 def list_actions(flags: pd.DataFrame, balances: pd.DataFrame) -> list[dict]:
@@ -82,14 +91,19 @@ def list_actions(flags: pd.DataFrame, balances: pd.DataFrame) -> list[dict]:
         if code in debts.index:
             balance = int(debts.at[code, "balance"])
             who = f"{debts.at[code, 'name']} ({code})"
-            subject = f"{who} doit {format_xof(balance)} F." if balance > 0 else f"{who}."
+            subject_fr = subject_en = f"{who}."
+            if balance > 0:
+                subject_fr = f"{who} doit {format_xof(balance)} F."
+                subject_en = f"{who} owes {english.format_xof(balance)} F."
         else:
-            balance, subject = 0, " ".join(group["detail_fr"])
-        tasks = ", ".join(dict.fromkeys(ACTIONS[flag_type] for flag_type in group["type"]))
+            balance = 0
+            subject_fr, subject_en = " ".join(group["detail_fr"]), " ".join(group["detail_en"])
+        tasks_fr, tasks_en = zip(*(ACTIONS[flag_type] for flag_type in group["type"].unique()))
         actions.append(
             {
                 "severity": min(group["severity"], key=SEVERITY_ORDER.get),
-                "text": f"{subject} À faire : {tasks}.",
+                "text_fr": f"{subject_fr} À faire : {', '.join(tasks_fr)}.",
+                "text_en": f"{subject_en} To do: {', '.join(tasks_en)}.",
                 "balance": balance,
             }
         )
@@ -121,8 +135,9 @@ def build_summary(
         "top_debts": top[["driver_code", "name", "balance", "days_behind"]].to_dict("records"),
         "idle_vehicles": idle_vehicles(working_day, report_date, balances, waivers, trips),
         "to_verify": flags.loc[
-            flags["type"].isin(TO_VERIFY) & (flags["severity"] != "low"), "detail_fr"
-        ].tolist(),
+            flags["type"].isin(TO_VERIFY) & (flags["severity"] != "low"),
+            ["detail_fr", "detail_en"],
+        ].to_dict("records"),
         "actions": list_actions(flags, balances),
     }
 
@@ -145,7 +160,7 @@ def render_collected(title: str, collected: dict) -> list[str]:
 
 
 def render_summary(summary: dict) -> str:
-    """Return the summary as Markdown."""
+    """Return the summary as Markdown, in French."""
     yesterday, working_day = summary["yesterday"], summary["last_working_day"]
     lines = [f"# Point du {format_weekday(summary['report_date'])}", "", "## Encaissé", ""]
     lines += render_collected("Hier", yesterday)
@@ -167,19 +182,19 @@ def render_summary(summary: dict) -> str:
         f"| {format_days(debt['days_behind'])} |"
         for debt in summary["top_debts"]
     ]
-    idle = [f"{car['vehicle']} ({car['driver']}) : {car['reason']}" for car in summary["idle_vehicles"]]
+    idle = [f"{car['vehicle']} ({car['driver']}) : {car['reason_fr']}" for car in summary["idle_vehicles"]]
     lines += ["", "## Véhicules à l'arrêt", "", *bullets(idle, "Aucun")]
     lines += [
         "",
         "## Paiements non identifiés ou à vérifier",
         "",
-        *bullets(summary["to_verify"], "Aucun"),
+        *bullets([case["detail_fr"] for case in summary["to_verify"]], "Aucun"),
         "",
         "## Actions du jour",
         "",
     ]
     actions = [
-        f"**{SEVERITY_LABELS[action['severity']]}** · {action['text']}"
+        f"**{SEVERITY_LABELS[action['severity']]}** · {action['text_fr']}"
         for action in summary["actions"]
     ]
     return "\n".join([*lines, *bullets(actions, "Aucune")]) + "\n"

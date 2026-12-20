@@ -1,6 +1,6 @@
 # Guide pour l'équipe opérations
 
-L'application montre chaque matin qui a payé, qui doit de l'argent et ce qu'il faut faire. Il n'y a rien à installer : il suffit d'ouvrir le lien, sur ordinateur ou sur téléphone.
+L'application montre chaque matin qui a payé, qui doit de l'argent et ce qu'il faut faire. Il n'y a rien à installer : il suffit d'ouvrir le lien, sur ordinateur ou sur téléphone. La langue se choisit en haut de l'écran : **Français** ou **English**.
 
 ## La routine du matin
 

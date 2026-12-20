@@ -1,4 +1,4 @@
-Live app: https://lbp-flotte-w53ej4nstrw2957gup3elv.streamlit.app (deployment notes: [docs/deploy.md](docs/deploy.md))
+Live app: https://lbp-flotte-w53ej4nstrw2957gup3elv.streamlit.app · in English: https://lbp-flotte-w53ej4nstrw2957gup3elv.streamlit.app/?language=English (deployment notes: [docs/deploy.md](docs/deploy.md))
 
 # LBP fleet payments
 
@@ -6,7 +6,7 @@ This tool tells the operations team of a ride-hailing fleet in Abidjan, every mo
 
 - what each driver owes and since when;
 - which payments and claims need checking;
-- which reminder to send to whom, already written in French.
+- which reminder to send to whom, already written in French, with an English translation.
 
 It covers 1–21 February 2027, as of Monday 22 February 2027 08:00 (Abidjan time). The data is synthetic.
 
@@ -47,10 +47,10 @@ Every amount comes from tested Python rules. No AI model is called ([docs/ai_usa
 
 | Path | Content |
 | --- | --- |
-| `app.py` | The app for the ops team, in French |
+| `app.py` | The app for the ops team, in French and English |
 | `config.yaml` | All business rules that can change |
 | `src/fleet/` | The engine. Start with `pipeline.py`, which runs every step in order |
-| `templates/fr/` | Texts of the reminders |
+| `templates/fr/`, `templates/en/` | Texts of the reminders sent to drivers, and their English translation |
 | `data/input/` | The original dataset. Never edit it |
 | `data/manual/` | Decisions by people: payer aliases, corrections, downtime, resolved flags |
 | `data/output/` | Results, regenerated at each run |
@@ -66,6 +66,7 @@ Every amount comes from tested Python rules. No AI model is called ([docs/ai_usa
 | [docs/results.md](docs/results.md) | Final balances and the summary of 22 February |
 | [docs/part_a.md](docs/part_a.md) | Data, payment recommendation, target system, first 4 weeks |
 | [docs/guide_ops_fr.md](docs/guide_ops_fr.md) | Guide for the ops team, in French |
+| [docs/guide_ops_en.md](docs/guide_ops_en.md) | The same guide in English |
 | [docs/verification.md](docs/verification.md) | Independent check of the balances |
 | [docs/waivers.md](docs/waivers.md) | Why each downtime day is waived or not |
 | [docs/live_data.md](docs/live_data.md) | Moving from files to Wave and Yango APIs |

@@ -1,0 +1,9 @@
+Hello {name},
+
+Last reminder before a meeting at the office: you have {amount} F to pay, which is {days} of payments. The oldest unpaid day is {oldest_date}.
+
+Please pay today, or come to the Yopougon office to agree on a payment plan. You can pay:
+- by Wave, writing your code {driver_code} in the message;
+- or in cash at the Yopougon office.
+
+If you have already paid, send us the receipt.

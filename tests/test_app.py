@@ -20,21 +20,41 @@ def manual_dir(tmp_path, input_dir):
     return Path(copytree(input_dir.parent / "manual", tmp_path / "manual"))
 
 
-@pytest.mark.parametrize(
-    "page, expected",
-    [
-        ("Aujourd'hui", "Point du lundi 22/02/2027"),
-        ("Chauffeurs", "Chauffeurs"),
-        ("À vérifier", "À vérifier"),
-        ("Relances", "Relances"),
-        ("Importer", "Importer"),
-    ],
-)
-def test_every_page_opens(page, expected):
-    app = AppTest.from_file(APP, default_timeout=30).run()
-    app.radio[0].set_value(page).run()
+HEADERS = {
+    "today": ("Point du lundi 22/02/2027", "Report of Monday 22 Feb 2027"),
+    "drivers": ("Chauffeurs", "Drivers"),
+    "review": ("À vérifier", "To check"),
+    "reminders": ("Relances", "Reminders"),
+    "import": ("Importer", "Import"),
+}
+
+
+def open_app(language):
+    """Open the app from a link such as ?language=English."""
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.query_params["language"] = language
+    return app.run()
+
+
+@pytest.mark.parametrize("page", HEADERS)
+@pytest.mark.parametrize("position, language", [(0, "Français"), (1, "English")])
+def test_every_page_opens(page, position, language):
+    app = open_app(language)
+    app.radio(key="page").set_value(page).run()
     assert not app.exception
-    assert app.header[0].value == expected
+    assert app.header[0].value == HEADERS[page][position]
+
+
+def test_changing_the_language_keeps_the_page():
+    app = open_app("Français")
+    app.radio(key="page").set_value("reminders").run()
+    app.button_group(key="language").set_value("en").run()
+    assert app.header[0].value == "Reminders"
+
+
+def test_english_totals():
+    app = open_app("English")
+    assert {metric.label: metric.value for metric in app.metric}["Total unpaid"] == "321,000 F"
 
 
 def test_results_are_visible_without_a_click():
@@ -83,7 +103,9 @@ def test_bad_upload_changes_nothing(tmp_path, input_dir, manual_dir, config):
     assert not uploads.exists()
 
 
-def test_workbook_has_the_four_sheets(results):
-    sheets = pd.read_excel(BytesIO(build_workbook(results)), sheet_name=None)
+@pytest.mark.parametrize("language, column", [("fr", "Rubrique"), ("en", "Section")])
+def test_workbook_has_the_four_sheets(results, language, column):
+    sheets = pd.read_excel(BytesIO(build_workbook(results, language)), sheet_name=None)
     assert list(sheets) == ["balances", "summary", "flags", "reminders"]
     assert sheets["balances"]["balance"].sum() == results["balances"]["balance"].sum()
+    assert sheets["summary"].columns[0] == column

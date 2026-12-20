@@ -198,7 +198,7 @@ def load_low_confidence_assumptions(manual_dir: Path) -> pd.DataFrame:
     """Load the decisions of ASSUMPTIONS.md that a person should confirm."""
     assumptions = read_csv(
         manual_dir / "low_confidence_assumptions.csv",
-        ["assumption_id", "driver_code", "date", "detail_fr"],
+        ["assumption_id", "driver_code", "date", "detail_fr", "detail_en"],
     )
     assumptions["date"] = assumptions["date"].map(parse_date)
     return assumptions

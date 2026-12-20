@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
+from fleet import english
 from fleet.french import format_date, format_days, format_xof
 from fleet.normalize import fold_text
 
@@ -15,6 +16,7 @@ FLAG_COLUMNS = [
     "vehicle_code",
     "date",
     "detail_fr",
+    "detail_en",
     "evidence",
 ]
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -26,6 +28,7 @@ def make_flag(
     subject: str,
     day: date,
     detail_fr: str,
+    detail_en: str,
     evidence: str,
     driver_code: str | None = None,
     vehicle_code: str | None = None,
@@ -39,6 +42,7 @@ def make_flag(
         "vehicle_code": vehicle_code,
         "date": day,
         "detail_fr": detail_fr,
+        "detail_en": detail_en,
         "evidence": evidence,
     }
 
@@ -49,9 +53,14 @@ def debt_flags(balances: pd.DataFrame, config: dict) -> list[dict]:
     flags = []
     for row in balances[balances["balance"] > 0].itertuples():
         owed = f"{format_xof(row.balance)} F ({format_days(row.days_behind)} de versement)"
+        owed_en = (
+            f"{english.format_xof(row.balance)} F "
+            f"({english.format_days(row.days_behind)} of payments)"
+        )
         if row.status == "left":
             flag_type, severity = "LEFT_WITH_DEBT", "high"
             detail = f"{row.name} a quitté la flotte et doit encore {owed}."
+            detail_en = f"{row.name} has left the fleet and still owes {owed_en}."
         else:
             flag_type = "OVERDUE"
             severity = "low"
@@ -60,6 +69,7 @@ def debt_flags(balances: pd.DataFrame, config: dict) -> list[dict]:
             if row.days_behind >= rules["overdue_high_days"]:
                 severity = "high"
             detail = f"{row.name} doit {owed}."
+            detail_en = f"{row.name} owes {owed_en}."
         evidence = (
             f"balances: opening {row.opening} + due {row.due_period} - received {row.received}; "
             f"oldest unpaid day {row.oldest_unpaid_date}"
@@ -71,6 +81,7 @@ def debt_flags(balances: pd.DataFrame, config: dict) -> list[dict]:
                 row.driver_code,
                 report_date,
                 detail,
+                detail_en,
                 evidence,
                 row.driver_code,
                 row.vehicle,
@@ -102,6 +113,8 @@ def partial_payment_flags(
                 last_day,
                 f"{count} versement(s) incomplet(s) : il manque {format_xof(int(missing.sum()))} F "
                 f"au total, dernier cas le {format_date(last_day)}.",
+                f"{count} incomplete payment(s): {english.format_xof(int(missing.sum()))} F missing "
+                f"in total, last case on {english.format_date(last_day)}.",
                 f"ledger: paid less than the daily rate on {days}",
                 code,
                 vehicles[code],
@@ -121,6 +134,9 @@ def unmatched_flags(unmatched: pd.DataFrame, cash: pd.DataFrame) -> list[dict]:
             f"Paiement Wave de {format_xof(row.amount)} F reçu le "
             f"{format_date(row.timestamp.date())} de {row.counterparty_name} "
             f"({row.counterparty_mobile}) : chauffeur inconnu.",
+            f"Wave payment of {english.format_xof(row.amount)} F received on "
+            f"{english.format_date(row.timestamp.date())} from {row.counterparty_name} "
+            f"({row.counterparty_mobile}): unknown driver.",
             f"wave {row.txn_id}: reason {row.payment_reason!r}",
         )
         for row in unmatched.itertuples()
@@ -133,6 +149,7 @@ def unmatched_flags(unmatched: pd.DataFrame, cash: pd.DataFrame) -> list[dict]:
                 row.event_id,
                 row.timestamp.date(),
                 f"Message de caisse à clarifier : « {row.message} »",
+                f"Cash message to clarify: \"{row.message}\"",
                 f"whatsapp {row.event_id}: {row.note}",
                 row.driver_code,
             )
@@ -147,6 +164,7 @@ def conflict_flags(wave_payments: pd.DataFrame) -> list[dict]:
     for row in conflicts.itertuples():
         is_corrected = row.match_rule == "correction"
         state = "corrigé à la main" if is_corrected else "à vérifier"
+        state_en = "corrected by hand" if is_corrected else "to be checked"
         flags.append(
             make_flag(
                 "CODE_PHONE_CONFLICT",
@@ -156,6 +174,10 @@ def conflict_flags(wave_payments: pd.DataFrame) -> list[dict]:
                 f"Le code écrit et le numéro du payeur ne correspondent pas "
                 f"({format_xof(row.amount)} F de {row.counterparty_name} le "
                 f"{format_date(row.timestamp.date())}). Crédité à {row.driver_code}, {state}.",
+                f"The code written and the payer's phone do not match "
+                f"({english.format_xof(row.amount)} F from {row.counterparty_name} on "
+                f"{english.format_date(row.timestamp.date())}). "
+                f"Credited to {row.driver_code}, {state_en}.",
                 f"wave {row.txn_id}: {row.note}",
                 row.driver_code,
             )
@@ -174,6 +196,9 @@ def claim_flags(
         if (claim.driver_code, claim.claimed_date, claim.amount) in received:
             continue
         amount = "montant inconnu" if pd.isna(claim.amount) else f"{format_xof(claim.amount)} F"
+        amount_en = (
+            "unknown amount" if pd.isna(claim.amount) else f"{english.format_xof(claim.amount)} F"
+        )
         flags.append(
             make_flag(
                 "UNVERIFIED_CLAIM",
@@ -182,6 +207,9 @@ def claim_flags(
                 claim.claimed_date,
                 f"Paiement annoncé par {names.get(claim.driver_code, 'un chauffeur inconnu')} "
                 f"({amount} le {format_date(claim.claimed_date)}) introuvable dans Wave. Demander le reçu au chauffeur.",
+                f"Payment announced by {names.get(claim.driver_code, 'an unknown driver')} "
+                f"({amount_en} on {english.format_date(claim.claimed_date)}) not found in Wave. "
+                "Ask the driver for the receipt.",
                 f"whatsapp {claim.timestamp}: {claim.message}",
                 claim.driver_code,
             )
@@ -204,6 +232,9 @@ def unverified_downtime_flags(waivers: pd.DataFrame, trips: dict[tuple, int]) ->
                 first,
                 f"Panne déclarée par le chauffeur du {format_date(first)} au {format_date(last)}, "
                 f"jamais constatée. Yango montre {count} courses sur ces jours.",
+                f"Breakdown reported by the driver from {english.format_date(first)} to "
+                f"{english.format_date(last)}, never confirmed. "
+                f"Yango shows {count} trips on these days.",
                 f"waivers: {days['evidence'].iloc[0]}",
                 code,
                 vehicle,
@@ -252,6 +283,9 @@ def driving_without_paying_flags(
                     run[0],
                     f"{row.name} a roulé {len(run)} jours de suite sans verser "
                     f"({count} courses du {format_date(run[0])} au {format_date(run[-1])}).",
+                    f"{row.name} drove {len(run)} days in a row without paying "
+                    f"({count} trips from {english.format_date(run[0])} to "
+                    f"{english.format_date(run[-1])}).",
                     f"yango: trips on {', '.join(map(str, run))}; no payment in ledger those days",
                     code,
                     row.vehicle,
@@ -274,6 +308,8 @@ def document_flags(
             row.insurance_valid_until,
             f"Assurance du véhicule {row.vehicle_code} ({row.plate}) valable jusqu'au "
             f"{format_date(row.insurance_valid_until)} : à renouveler.",
+            f"Insurance of vehicle {row.vehicle_code} ({row.plate}) valid until "
+            f"{english.format_date(row.insurance_valid_until)}: to be renewed.",
             f"vehicles.csv {row.vehicle_code}: insurance_valid_until",
             vehicle_code=row.vehicle_code,
         )
@@ -289,6 +325,8 @@ def document_flags(
                     event.start_date,
                     f"Document absent du dossier du véhicule {event.vehicle_code} "
                     "(mise en fourrière). Vérifier qu'il est de nouveau à bord.",
+                    f"Document missing from the file of vehicle {event.vehicle_code} "
+                    "(impounded). Check that it is back in the car.",
                     f"downtime_log {event.event_id}: {event.comment}",
                     vehicle_code=event.vehicle_code,
                 )
@@ -301,6 +339,7 @@ def document_flags(
                 row.driver_code,
                 report_date,
                 f"Identifiant Yango de {row.full_name} absent du registre des chauffeurs.",
+                f"Yango ID of {row.full_name} missing from the driver register.",
                 f"drivers.csv {row.driver_code}: yango_driver_id is empty",
                 row.driver_code,
             )
@@ -317,6 +356,7 @@ def assumption_flags(assumptions: pd.DataFrame) -> list[dict]:
             row.assumption_id,
             row.date,
             row.detail_fr,
+            row.detail_en,
             f"ASSUMPTIONS.md {row.assumption_id}",
             None if pd.isna(row.driver_code) else row.driver_code,
         )

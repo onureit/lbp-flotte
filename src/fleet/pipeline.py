@@ -50,7 +50,7 @@ PROJECT_DIR = Path(__file__).parents[2]
 INPUT_DIR = PROJECT_DIR / "data" / "input"
 MANUAL_DIR = PROJECT_DIR / "data" / "manual"
 OUTPUT_DIR = PROJECT_DIR / "data" / "output"
-TEMPLATES_DIR = PROJECT_DIR / "templates" / "fr"
+TEMPLATES_DIR = PROJECT_DIR / "templates"
 
 
 def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:

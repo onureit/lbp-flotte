@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 
+from fleet import english
 from fleet.french import format_days, format_weekday, format_xof
 from fleet.summary import last_working_day, render_summary
 
@@ -22,6 +23,27 @@ def test_french_formats():
         "3 jours",
         "6,2 jours",
     ]
+
+
+def test_english_formats():
+    assert english.format_xof(11000) == "11,000"
+    assert english.format_weekday(date(2027, 2, 1)) == "Monday 1 Feb 2027"
+    assert [english.format_days(days) for days in (0.2, 1.0, 1.2, 6.2)] == [
+        "less than a day",
+        "1 day",
+        "1.2 days",
+        "6.2 days",
+    ]
+
+
+def test_actions_say_the_same_in_both_languages(summary):
+    first = summary["actions"][0]
+    assert first["text_fr"] == (
+        "Koffi Arsène (LBP-09) doit 85 000 F. À faire : convenir d'un plan de remboursement."
+    )
+    assert first["text_en"] == (
+        "Koffi Arsène (LBP-09) owes 85,000 F. To do: agree on a repayment plan."
+    )
 
 
 def test_collected(summary):
@@ -45,7 +67,8 @@ def test_idle_vehicle(summary):
         {
             "vehicle": "V-11",
             "driver": "Koné Adama",
-            "reason": "chauffeur absent (raison personnelle)",
+            "reason_fr": "chauffeur absent (raison personnelle)",
+            "reason_en": "driver absent (personal reason)",
         }
     ]
 
@@ -53,7 +76,7 @@ def test_idle_vehicle(summary):
 def test_actions_are_sorted_and_grouped_by_driver(summary):
     severities = [action["severity"] for action in summary["actions"]]
     assert severities == sorted(severities, key=["high", "medium"].index)
-    assert sum("LBP-18" in action["text"] for action in summary["actions"]) == 1
+    assert sum("LBP-18" in action["text_fr"] for action in summary["actions"]) == 1
 
 
 def test_markdown(summary):

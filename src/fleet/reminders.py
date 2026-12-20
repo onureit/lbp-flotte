@@ -1,12 +1,12 @@
-"""Prepare the payment reminder messages to drivers, in French. Nothing is sent."""
+"""Prepare the payment reminder messages to drivers, in French, with an English translation. Nothing is sent."""
 
 from pathlib import Path
 
 import pandas as pd
 
-from fleet.french import format_date, format_days, format_xof
+from fleet import english, french
 
-REMINDER_COLUMNS = ["driver_code", "name", "phone", "tone", "message", "status"]
+REMINDER_COLUMNS = ["driver_code", "name", "phone", "tone", "message", "message_en", "status"]
 FORMER_DRIVER_TONE = "ancien_chauffeur"
 STATUS_DRAFT = "draft"
 STATUS_ON_HOLD = "à vérifier avant envoi"
@@ -26,14 +26,14 @@ def load_template(templates_dir: Path, tone: str) -> str:
     return (templates_dir / f"{tone}.txt").read_text(encoding="utf-8").strip()
 
 
-def write_message(balance, template: str) -> str:
-    """Fill a template with the numbers of one row of the balances."""
+def write_message(balance, template: str, formats) -> str:
+    """Fill a template from one row of the balances. `formats` is the module french or english."""
     return template.format(
         name=balance.name,
         driver_code=balance.driver_code,
-        amount=format_xof(balance.balance),
-        days=format_days(balance.days_behind),
-        oldest_date=format_date(balance.oldest_unpaid_date),
+        amount=formats.format_xof(balance.balance),
+        days=formats.format_days(balance.days_behind),
+        oldest_date=formats.format_date(balance.oldest_unpaid_date),
     )
 
 
@@ -54,8 +54,11 @@ def build_reminders(
     rows = []
     for balance in owing.itertuples():
         tone = choose_tone(balance.days_behind, balance.status, config)
-        message = write_message(balance, load_template(templates_dir, tone))
+        message = write_message(balance, load_template(templates_dir / "fr", tone), french)
+        message_en = write_message(balance, load_template(templates_dir / "en", tone), english)
         status = STATUS_ON_HOLD if balance.driver_code in on_hold else STATUS_DRAFT
         phone = phones[balance.driver_code]
-        rows.append((balance.driver_code, balance.name, phone, tone, message, status))
+        rows.append(
+            (balance.driver_code, balance.name, phone, tone, message, message_en, status)
+        )
     return pd.DataFrame(rows, columns=REMINDER_COLUMNS)

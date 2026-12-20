@@ -2,6 +2,7 @@ import re
 
 import pytest
 
+from fleet import english
 from fleet.french import format_date, format_xof
 from fleet.reminders import choose_tone
 
@@ -55,4 +56,13 @@ def test_messages_use_the_balances(reminders, results):
         assert format_date(row.oldest_unpaid_date) in message
         assert row.driver_code in message
         assert "Wave" in message and "Yopougon" in message
+        assert not re.search(r"[{}]", message)
+
+
+def test_english_translations_use_the_same_balances(reminders, results):
+    balances = results["balances"].set_index("driver_code")
+    for code, message in reminders["message_en"].items():
+        assert f"{english.format_xof(balances.at[code, 'balance'])} F" in message
+        assert english.format_date(balances.at[code, "oldest_unpaid_date"]) in message
+        assert code in message
         assert not re.search(r"[{}]", message)
