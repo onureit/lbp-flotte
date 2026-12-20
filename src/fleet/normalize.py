@@ -74,6 +74,13 @@ def parse_yes_no(raw: str) -> bool:
     return raw == "yes"
 
 
+def days_between(first: date, last: date) -> list[date]:
+    """Return every day from first to last, both included."""
+    if last < first:
+        raise ValueError(f"End date {last} is before start date {first}")
+    return [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
+
+
 def driver_vehicle_on(driver_code: str, day: date, assignments: pd.DataFrame) -> str | None:
     """Return the vehicle the driver had that day, or None. Both end dates are included."""
     codes = [
@@ -110,4 +117,4 @@ def active_days(driver_code: str, drivers: pd.DataFrame, config: dict) -> list[d
     last = config["period_end"]
     if not pd.isna(driver["contract_end"]):
         last = min(driver["contract_end"], last)
-    return [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
+    return [] if last < first else days_between(first, last)

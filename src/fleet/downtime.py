@@ -1,10 +1,10 @@
 """Decide which days of downtime or absence are waived, per driver and per day."""
 
-from datetime import date, timedelta
+from datetime import date
 
 import pandas as pd
 
-from fleet.normalize import driver_vehicle_on
+from fleet.normalize import days_between, driver_vehicle_on
 from fleet.obligations import is_payable_day
 
 WAIVER_COLUMNS = ["vehicle_code", "driver_code", "date", "waived", "reason", "evidence"]
@@ -33,13 +33,6 @@ def resolve_downtime(log: pd.DataFrame, decisions: pd.DataFrame, config: dict) -
             raise ValueError(f"{event.event_id} needs one end date, in the log or in the decision")
     downtime["end_date"] = downtime["end_date"].fillna(downtime["end_date_decided"])
     return downtime.drop(columns="end_date_decided")
-
-
-def days_between(first: date, last: date) -> list[date]:
-    """Return every day from first to last, both included."""
-    if last < first:
-        raise ValueError(f"End date {last} is before start date {first}")
-    return [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
 
 
 def decide_downtime_day(event, day: date, trips: int, config: dict) -> tuple[bool, str]:

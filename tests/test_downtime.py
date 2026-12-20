@@ -4,39 +4,10 @@ import pandas as pd
 import pytest
 
 from fleet.downtime import build_waivers, resolve_downtime
-from fleet.load import (
-    load_downtime_decisions,
-    load_downtime_log,
-    load_driver_absences,
-    load_trips,
-)
 from fleet.normalize import vehicle_code_for
 from fleet.obligations import is_payable_day
 
 NO_ABSENCES = pd.DataFrame(columns=["event_id", "driver_code", "start_date", "end_date", "reason"])
-
-
-@pytest.fixture(scope="module")
-def log(input_dir, vehicles):
-    return load_downtime_log(input_dir, vehicles)
-
-
-@pytest.fixture(scope="module")
-def decisions(input_dir):
-    return load_downtime_decisions(input_dir.parent / "manual")
-
-
-@pytest.fixture(scope="module")
-def trips(input_dir, vehicles):
-    return load_trips(input_dir, vehicles)
-
-
-@pytest.fixture(scope="module")
-def waivers(log, decisions, trips, input_dir, drivers, assignments, config):
-    absences = load_driver_absences(input_dir.parent / "manual", drivers)
-    return build_waivers(
-        resolve_downtime(log, decisions, config), absences, assignments, trips, config
-    )
 
 
 def decide(assignments, config, trips=None, day=date(2027, 2, 9), **changes):
