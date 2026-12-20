@@ -1,0 +1,20 @@
+vehicle_code,driver_code,date,waived,reason,evidence
+V-06,LBP-06,2027-02-03,False,scheduled_maintenance,"DT-01. Partial day, 9 Yango trips. Log: morning only, car back at 11h. WhatsApp 03/02 11:10: oil change finished"
+V-15,LBP-15,2027-02-03,True,company_problem,"DT-02. Full day outside the driver's control. Log: the vehicle's transport card was missing from its file, fine paid by the company, car back in the evening of 04/02"
+V-15,LBP-15,2027-02-04,True,company_problem,"DT-02. Full day outside the driver's control. Log: the vehicle's transport card was missing from its file, fine paid by the company, car back in the evening of 04/02"
+V-08,LBP-08,2027-02-09,True,breakdown,"DT-03. Full day outside the driver's control. End date from WhatsApp 11/02 15:22: repaired, driver back tomorrow morning"
+V-08,LBP-08,2027-02-10,True,breakdown,"DT-03. Full day outside the driver's control. End date from WhatsApp 11/02 15:22: repaired, driver back tomorrow morning"
+V-08,LBP-08,2027-02-11,True,breakdown,"DT-03. Full day outside the driver's control. End date from WhatsApp 11/02 15:22: repaired, driver back tomorrow morning"
+V-01,LBP-01,2027-02-14,False,scheduled_maintenance,DT-04. Nothing is due that day. Log: scheduled oil change and tyres
+V-11,LBP-11,2027-02-15,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02
+V-11,LBP-11,2027-02-16,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02
+V-14,LBP-14,2027-02-16,False,driver_fault,DT-05. Reason is not waivable. Log: accident report says the driver is at fault (ran a red light)
+V-11,LBP-11,2027-02-17,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02
+V-14,LBP-14,2027-02-17,False,driver_fault,DT-05. Reason is not waivable. Log: accident report says the driver is at fault (ran a red light)
+V-18,LBP-18,2027-02-17,False,breakdown,"DT-06. FLAG UNVERIFIED_DOWNTIME: 9 Yango trips. Reported by the driver by phone. WhatsApp 18/02 14:02: ops could not see the car, driver not answering"
+V-11,LBP-11,2027-02-18,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02
+V-14,LBP-14,2027-02-18,False,driver_fault,DT-05. Reason is not waivable. Log: accident report says the driver is at fault (ran a red light)
+V-18,LBP-18,2027-02-18,False,breakdown,"DT-06. FLAG UNVERIFIED_DOWNTIME: 10 Yango trips. Reported by the driver by phone. WhatsApp 18/02 14:02: ops could not see the car, driver not answering"
+V-11,LBP-11,2027-02-19,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02
+V-18,LBP-18,2027-02-19,False,breakdown,"DT-06. FLAG UNVERIFIED_DOWNTIME: 13 Yango trips. Reported by the driver by phone. WhatsApp 18/02 14:02: ops could not see the car, driver not answering"
+V-11,LBP-11,2027-02-20,False,personal,WA-01. Reason is not waivable. WhatsApp 16/02 10:30: says he is sick and is not working this week. No Yango trips 15-20/02

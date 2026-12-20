@@ -18,6 +18,7 @@ REQUIRED_KEYS = {
     "payments": (
         "driver_code_regex",
         "wave_credited_types",
+        "wave_excluded_types",
         "wave_credited_column",
         "allocation_order",
     ),

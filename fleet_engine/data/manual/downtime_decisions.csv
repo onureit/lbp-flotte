@@ -1,0 +1,7 @@
+event_id,reason,full_day,verified,end_date,evidence
+DT-01,scheduled_maintenance,no,yes,,"Log: morning only, car back at 11h. WhatsApp 03/02 11:10: oil change finished"
+DT-02,company_problem,yes,yes,,"Log: the vehicle's transport card was missing from its file, fine paid by the company, car back in the evening of 04/02"
+DT-03,breakdown,yes,yes,2027-02-11,"End date from WhatsApp 11/02 15:22: repaired, driver back tomorrow morning"
+DT-04,scheduled_maintenance,yes,yes,,"Log: scheduled oil change and tyres"
+DT-05,driver_fault,yes,yes,,"Log: accident report says the driver is at fault (ran a red light)"
+DT-06,breakdown,yes,no,,"Reported by the driver by phone. WhatsApp 18/02 14:02: ops could not see the car, driver not answering"

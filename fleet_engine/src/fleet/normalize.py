@@ -1,4 +1,4 @@
-"""Convert phones, dates and plates to one standard form, and look up driver facts by day."""
+"""Convert phones, dates, plates and driver codes to one standard form, and look up driver facts by day."""
 
 import re
 from datetime import date, datetime, timedelta
@@ -38,9 +38,33 @@ def parse_timestamp(raw: str) -> datetime:
     return parse_with_formats(raw, TIMESTAMP_FORMATS)
 
 
+def extract_driver_code(text: str, regex: str) -> str | None:
+    """Return the driver code written in a text as LBP-xx, or None. Fail if there are several."""
+    codes = {f"LBP-{int(number):02d}" for number in re.findall(regex, text)}
+    if len(codes) > 1:
+        raise ValueError(f"Several driver codes in {text!r}")
+    return codes.pop() if codes else None
+
+
 def vehicle_code_by_plate(vehicles: pd.DataFrame) -> dict[str, str]:
     """Return the lookup from plate to vehicle code."""
     return dict(zip(vehicles["plate"], vehicles["vehicle_code"]))
+
+
+def vehicle_code_for(reference: str, code_by_plate: dict[str, str]) -> str:
+    """Return the vehicle code for a reference that is either a code or a plate."""
+    if reference in code_by_plate.values():
+        return reference
+    if reference in code_by_plate:
+        return code_by_plate[reference]
+    raise ValueError(f"Unknown vehicle: {reference!r}")
+
+
+def parse_yes_no(raw: str) -> bool:
+    """Parse the yes/no columns of the manual files."""
+    if raw not in ("yes", "no"):
+        raise ValueError(f"Expected yes or no, got {raw!r}")
+    return raw == "yes"
 
 
 def driver_vehicle_on(driver_code: str, day: date, assignments: pd.DataFrame) -> str | None:
