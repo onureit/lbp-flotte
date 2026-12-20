@@ -163,8 +163,11 @@ def conflict_flags(wave_payments: pd.DataFrame) -> list[dict]:
     return flags
 
 
-def claim_flags(claims: pd.DataFrame, ledger: pd.DataFrame) -> list[dict]:
+def claim_flags(
+    claims: pd.DataFrame, ledger: pd.DataFrame, drivers: pd.DataFrame
+) -> list[dict]:
     """UNVERIFIED_CLAIM: a payment announced on WhatsApp that Wave does not show."""
+    names = dict(zip(drivers["driver_code"], drivers["full_name"]))
     received = set(zip(ledger["driver_code"], ledger["timestamp"].dt.date, ledger["amount"]))
     flags = []
     for claim in claims.itertuples():
@@ -177,8 +180,8 @@ def claim_flags(claims: pd.DataFrame, ledger: pd.DataFrame) -> list[dict]:
                 "medium",
                 claim.driver_code or claim.event_id,
                 claim.claimed_date,
-                f"Paiement annoncé ({amount} le {format_date(claim.claimed_date)}) introuvable "
-                "dans Wave. Demander le reçu au chauffeur.",
+                f"Paiement annoncé par {names.get(claim.driver_code, 'un chauffeur inconnu')} "
+                f"({amount} le {format_date(claim.claimed_date)}) introuvable dans Wave. Demander le reçu au chauffeur.",
                 f"whatsapp {claim.timestamp}: {claim.message}",
                 claim.driver_code,
             )
@@ -228,10 +231,11 @@ def driving_without_paying_flags(
     trips: dict[tuple, int],
     config: dict,
 ) -> list[dict]:
-    """NO_PAYMENT_WHILE_DRIVING: an indebted driver works several days in a row without paying."""
+    """NO_PAYMENT_WHILE_DRIVING: an active driver who owes drove days in a row unpaid."""
     rules = config["flags"]
     flags = []
-    for row in balances[balances["balance"] > 0].itertuples():
+    active_and_owing = (balances["status"] == "active") & (balances["balance"] > 0)
+    for row in balances[active_and_owing].itertuples():
         code = row.driver_code
         due = obligations[(obligations["driver_code"] == code) & (obligations["amount_due"] > 0)]
         driven = {day for day in due["date"] if (row.vehicle, day) in trips}

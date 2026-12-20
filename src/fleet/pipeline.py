@@ -35,6 +35,7 @@ from fleet.load import (
     load_wave_corrections,
 )
 from fleet.obligations import build_obligations
+from fleet.summary import build_summary, render_summary
 from fleet.wave import (
     PAYMENT_COLUMNS,
     UNMATCHED_COLUMNS,
@@ -90,12 +91,15 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
         + partial_payment_flags(ledger, obligations, balances, config)
         + unmatched_flags(unmatched, cash)
         + conflict_flags(wave_payments)
-        + claim_flags(claims, ledger)
+        + claim_flags(claims, ledger, drivers)
         + unverified_downtime_flags(waivers, trips)
         + driving_without_paying_flags(obligations, ledger, balances, trips, config)
         + document_flags(vehicles, drivers, downtime, config)
         + assumption_flags(load_low_confidence_assumptions(manual_dir))
     )
+
+    flags = open_flags(flags, load_flag_resolutions(manual_dir))
+    summary = build_summary(wave_payments, cash, balances, waivers, flags, trips, config)
 
     return {
         "payments_wave": wave_payments[PAYMENT_COLUMNS],
@@ -107,16 +111,21 @@ def compute(input_dir: Path, manual_dir: Path, config: dict) -> dict:
         "balances": balances,
         "unpaid_days": unpaid,
         "statement": statement,
-        "flags": open_flags(flags, load_flag_resolutions(manual_dir)),
+        "flags": flags,
+        "summary": summary,
     }
 
 
 def write_outputs(results: dict, output_dir: Path) -> None:
-    """Write each result table to a CSV file with the same name."""
+    """Write each result table to a CSV file with the same name, and the summary to Markdown."""
     output_dir.mkdir(exist_ok=True)
     for name, table in results.items():
         if isinstance(table, pd.DataFrame):
             table.to_csv(output_dir / f"{name}.csv", index=False)
+    summary = results["summary"]
+    (output_dir / f"summary_{summary['report_date']}.md").write_text(
+        render_summary(summary), encoding="utf-8", newline="\n"
+    )
 
 
 def run() -> dict:

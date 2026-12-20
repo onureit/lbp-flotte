@@ -43,7 +43,7 @@ def test_partial_payments(flags):
 
 
 def test_driving_without_paying(flags):
-    assert subjects(flags, "NO_PAYMENT_WHILE_DRIVING") == {"LBP-18": "high", "LBP-09": "medium"}
+    assert subjects(flags, "NO_PAYMENT_WHILE_DRIVING") == {"LBP-18": "high"}
 
 
 def test_single_cases(flags):
@@ -69,14 +69,14 @@ def test_insurance_warning(days_left, expected, vehicles, drivers, config):
     assert len(flags) == expected
 
 
-def test_claim_found_in_wave_is_not_flagged():
+def test_claim_found_in_wave_is_not_flagged(drivers):
     claims = pd.DataFrame(
         [{"driver_code": "LBP-01", "claimed_date": date(2027, 2, 3), "amount": 11000}]
     )
     ledger = pd.DataFrame(
         [{"driver_code": "LBP-01", "timestamp": pd.Timestamp("2027-02-03 18:00"), "amount": 11000}]
     )
-    assert claim_flags(claims, ledger) == []
+    assert claim_flags(claims, ledger, drivers) == []
 
 
 def test_unpaid_driving_runs():
