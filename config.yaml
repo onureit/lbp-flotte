@@ -20,7 +20,7 @@ non_payable_dates: []                # fleet-wide holidays, e.g. [2027-02-10]
 
 # --- Payments (rules 3, 4 and 7) ---
 payments:
-  # Accepts LBP-07, LBP07 and LBP4. Group 1 is the driver number without its leading zero.
+  # Accepts LBP-07, LBP07, LBP4 and lbp-07 (case is ignored). Group 1 is the driver number without its leading zero.
   driver_code_regex: '\bLBP[\s-]?0?(\d{1,2})\b'
   wave_credited_types: [merchant_payment, refund]   # refunds are negative amounts
   wave_excluded_types: [transfer_in, payout]        # company cash movements

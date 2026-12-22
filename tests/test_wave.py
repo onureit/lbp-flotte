@@ -53,6 +53,8 @@ def classify_one(drivers, config, aliases=NO_ALIASES, **changes):
         ("LBP-12", "LBP-12"),
         ("LBP07", "LBP-07"),
         ("LBP4", "LBP-04"),
+        ("lbp-07", "LBP-07"),
+        ("Lbp 7 samedi", "LBP-07"),
         ("LBP-19 Aka", "LBP-19"),
         ("pour Konan LBP-04", "LBP-04"),
         ("LBP-100", None),

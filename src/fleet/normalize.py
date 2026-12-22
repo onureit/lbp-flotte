@@ -46,8 +46,11 @@ def fold_text(text: str) -> str:
 
 
 def extract_driver_code(text: str, regex: str) -> str | None:
-    """Return the driver code written in a text as LBP-xx, or None. Fail if there are several."""
-    codes = {f"LBP-{int(number):02d}" for number in re.findall(regex, text)}
+    """Return the driver code written in a text as LBP-xx, or None. Fail if there are several.
+
+    Letter case is ignored: lbp-07 and Lbp-07 are LBP-07.
+    """
+    codes = {f"LBP-{int(number):02d}" for number in re.findall(regex, text, flags=re.IGNORECASE)}
     if len(codes) > 1:
         raise ValueError(f"Several driver codes in {text!r}")
     return codes.pop() if codes else None
